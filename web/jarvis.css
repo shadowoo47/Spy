@@ -43,8 +43,7 @@ html body.hud .tabs button[aria-pressed=true] { background: var(--hud); color: #
 .hud .stats > button::after { content: ''; display: block; height: 6px; margin-top: 8px; width: calc(var(--p, 0) * 1%); transition: width .6s; background: repeating-linear-gradient(90deg, var(--c) 0 8px, transparent 8px 11px); }
 .hud li i, .hud .jv-bar i { height: 8px; box-shadow: none; background: repeating-linear-gradient(90deg, var(--hud) 0 7px, transparent 7px 10px); }
 .hud #spark, .hud .jv-card canvas { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--hud) 55%, transparent)); }
-html body.hud #map { background: repeating-radial-gradient(circle, transparent 0 89px, color-mix(in srgb, var(--hud) 16%, transparent) 90px 91px),
-  linear-gradient(color-mix(in srgb, var(--hud) 9%, transparent) 1px, transparent 1px) 0 0 / 40px 40px,
+html body.hud #map { background: linear-gradient(color-mix(in srgb, var(--hud) 9%, transparent) 1px, transparent 1px) 0 0 / 40px 40px,
   linear-gradient(90deg, color-mix(in srgb, var(--hud) 9%, transparent) 1px, transparent 1px) 0 0 / 40px 40px, var(--surface); }
 html body.hud :is(dialog, .win, #toast) { background: var(--surface); border: 1px solid var(--hud); box-shadow: 0 0 60px -12px var(--hud); }
 .hud #feed details { animation: jv-row .7s; }

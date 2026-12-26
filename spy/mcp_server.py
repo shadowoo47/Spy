@@ -23,6 +23,10 @@ TOOLS = [
     tool("spy_findings", "Interests an ISP could guess, alerts and suggested fixes." + UNTRUSTED),
     tool("spy_inspect", "Everything recorded about one site." + UNTRUSTED, ["site"], site=TEXT),
     tool("spy_blocklist", "Hosts-file lines for the trackers seen. Changes nothing on the computer."),
+    tool("spy_beacons", "Sites a program contacts at regular intervals." + UNTRUSTED),
+    tool("spy_lookalikes", "Domains that imitate brands or look machine-made." + UNTRUSTED),
+    tool("spy_intel", "Twelve traffic reports; omit 'report' for all of them." + UNTRUSTED,
+         report={"type": "string", "enum": "ai owners grades appdata uploads tunnels bare ports agents crowd once forecast".split()}),
     tool("spy_control", "Control the open dashboard. 'value' is the text for search_log or find_in_graph.",
          ["action"], action={"type": "string", "enum": ACTIONS}, value=TEXT),
 ]

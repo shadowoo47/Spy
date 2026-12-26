@@ -13,6 +13,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import mcp_tools
 from .analyzer import Analyzer
 from .demo import client_hello
+from . import intel
+from .hunt import beacons, suspects
 from .insights import detail, summarize
 
 PORT = 8765
@@ -36,6 +38,16 @@ def feed_demo(analyzer):
         app = ("chrome", "chrome", "chrome", "code", "chrome", "spotify", "spotify", "code")[i] + ".exe"
         analyzer.handle(*random.choice(options), app=app)
         analyzer.handle("TCP", False, ip, 443, port, random.randint(500, 90000))
+        if port % 5 == 0:  # demo: a clockwork check-in and a lookalike domain
+            analyzer.handle("UDP", True, "192.168.1.1", 53, port, 80, b"", "sync.example", app="updater.exe")
+        if port % 17 == 0:
+            analyzer.handle("UDP", True, "192.168.1.1", 53, port, 80, b"", "g00gle.example", app="chrome.exe")
+        if port % 7 == 0:  # demo: planted activity so the Intel reports have something to find
+            analyzer.handle("TCP", True, "203.0.113.9", 80, port, 40000, b"POST /sync HTTP/1.1\r\nHost: backup.example\r\nUser-Agent: DemoSync/1.0\r\n\r\n", app="updater.exe")
+        if port % 11 == 0:
+            analyzer.handle("TCP", True, "198.51.100.23", 4444, port, 300, b"hi", app="updater.exe")
+        if port % 13 == 0:
+            analyzer.handle("UDP", True, "192.168.1.1", 53, port, 90, b"", "kq7x9z2vbn4mwp8rtl3hgfd6scj1.tunnel.example", app="updater.exe")
         time.sleep(0.7)
 
 
@@ -106,7 +118,8 @@ def main():
                         "top": analyzer.traffic.most_common(8),
                         "bytes": sum(analyzer.traffic.values()),
                         **summarize(analyzer.events, analyzer.traffic, analyzer.up),
-                        "mcp": mcp_tools.public()}
+                        "mcp": mcp_tools.public(), "intel": intel.report(analyzer),
+                        "beacons": beacons(analyzer.events), "suspects": suspects(analyzer.events)}
             if url.path == "/api/detail":
                 query = dict(parse_qsl(url.query))
                 with analyzer.lock:

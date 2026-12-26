@@ -6,6 +6,8 @@ from collections import deque
 from dataclasses import asdict
 from pathlib import Path
 
+from . import intel
+from .hunt import beacons, suspects
 from .insights import detail, summarize
 from .mcp_server import ACTIONS, TOOLS
 
@@ -56,6 +58,12 @@ def run(analyzer, name, args):
             return {key: info[key] for key in ("verdict", "profile", "alerts", "fixes")}
         if name == "spy_inspect":
             return detail(analyzer, "site", str(args.get("site", "")))
+        if name == "spy_intel":
+            return intel.report(analyzer, args.get("report"))
+        if name == "spy_beacons":
+            return {"beacons": beacons(analyzer.events)}
+        if name == "spy_lookalikes":
+            return {"suspects": suspects(analyzer.events)}
         if name == "spy_blocklist":
             return {"hosts_file": [f"0.0.0.0 {h}" for h, _ in info["trackers"] if re.fullmatch(r"[a-zA-Z0-9.-]+", h)]}
     return {"error": f"Unknown tool: {name}"}

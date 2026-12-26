@@ -1,5 +1,8 @@
 // HUD layer: reads the state main.js announces and leaves existing features alone.
 import './jarvis.css'
+import './lab.js'
+import './intel.js'
+import './plus.js'
 
 const $ = (id) => document.getElementById(id)
 const make = (tag, props = {}, ...kids) => { const x = Object.assign(document.createElement(tag), props); x.append(...kids); return x }

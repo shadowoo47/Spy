@@ -217,23 +217,9 @@ export function createGraph(canvas, { inspect, provider }) {
       const color = n === root ? '#3d8bff' : n.type === 'app' ? '#8ea3b8'
         : n.type === 'dir' ? ([...n.flags].length ? COLOR.EXPOSED : '#77879a')
         : n.flags.has('Tracker') ? COLOR.EXPOSED : COLOR[n.level]
-      if (color === COLOR.EXPOSED || n === root) {
-        ctx.beginPath()
-        ctx.arc(n.x, n.y, n.r + 6 + (still ? 0 : 3 * Math.sin(now / 300)), 0, Math.PI * 2)
-        ctx.strokeStyle = `${color}88`
-        ctx.lineWidth = 1.5
-        ctx.stroke()
-      }
       ctx.globalAlpha *= fog
       const own = brand && (n.type === 'site' || n.type === 'ip')
       dot(n.x, n.y, n.r, own ? tint(n.main) : color)
-      if (own && n.type === 'site') {
-        ctx.beginPath()
-        ctx.arc(n.x, n.y, n.r + 3, 0, Math.PI * 2)
-        ctx.strokeStyle = color
-        ctx.lineWidth = 2
-        ctx.stroke()
-      }
       ctx.fillStyle = '#04101b'
       ctx.fillText(n === root ? 'PC' : n.type === 'app' ? (n.collapsed ? '+' : '−') : color === COLOR.EXPOSED ? '!' : '', n.x, n.y)
       if (n.type === 'ip' ? n === hover || view.k > 1 : n.type !== 'site' || view.k > 0.55 || n === hover) {
