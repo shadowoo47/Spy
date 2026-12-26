@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPY: ISP vantage point</title>
+</head>
+<body>
+  <header>
+    <h1>SPY <small>what your provider sees</small></h1>
+    <nav class="tabs" aria-label="Views">
+      <button data-view="live" aria-pressed="true">Live wire</button>
+      <button data-view="profile" aria-pressed="false">Your profile</button>
+      <button data-view="shield" aria-pressed="false">Shield<span id="badge"></span></button>
+      <button id="report">Download report</button>
+    </nav>
+    <p id="status" role="status">Linking</p>
+  </header>
+  <p id="fault" hidden></p>
+  <main>
+    <nav class="stats" aria-label="Summary and filters">
+      <div class="score" id="ring" title="Rough guide. Higher means less is readable."><b id="score">--</b>Privacy score</div>
+      <button data-level="EXPOSED"><b id="EXPOSED">0</b>Exposed</button>
+      <button data-level="PARTIAL"><b id="PARTIAL">0</b>Partial</button>
+      <button data-level="METADATA"><b id="METADATA">0</b>Metadata only</button>
+      <div><b id="bytes">0 KB</b><span id="rate">0 KB/s</span><canvas id="spark" width="300" height="36" aria-label="Traffic rate"></canvas></div>
+    </nav>
+
+    <section class="panel" data-tab="live"><h2>Asset graph</h2>
+      <canvas id="map" role="img" aria-label="Packets travelling from your PC through your ISP to destinations"></canvas>
+      <div class="tools"><button id="reset-view">Reset view</button><button id="full">Full screen</button></div>
+      <p>Drag to pan, scroll to zoom. Click a site for details. Click a program to collapse it, Shift-click it for details.</p>
+      <button id="whoami">Identify my ISP (asks ipinfo.io)</button><p id="who"></p></section>
+    <aside class="panel" data-tab="live"><h2>Intercept detail</h2><h3 id="d-target"></h3>
+      <dl><dt>Your ISP sees</dt><dd id="d-sees"></dd><dt>Stays hidden</dt><dd id="d-hidden"></dd>
+        <dt>Your ISP could</dt><dd id="d-can"></dd></dl>
+      <button id="live" hidden>Follow live traffic</button> <button id="open-event">Inspect destination</button></aside>
+    <section class="panel" data-tab="live"><h2>Intercept log</h2>
+      <div class="tools"><input id="search" type="search" placeholder="Search site, IP or program" aria-label="Search the log">
+        <button id="pause">Pause log</button><button id="export">Export CSV</button></div>
+      <div id="feed"></div></section>
+    <section class="panel" data-tab="live"><h2>Top destinations</h2><ol id="top"></ol></section>
+
+    <section class="panel" data-tab="profile" hidden><h2>What your ISP could guess about you</h2>
+      <p id="verdict"></p><ul id="profile"></ul></section>
+    <section class="panel" data-tab="profile" hidden><h2>Programs talking online</h2><ul id="apps"></ul></section>
+
+    <section class="panel" data-tab="shield" hidden><h2>Protection check</h2><ul id="checks"></ul></section>
+    <section class="panel" data-tab="shield" hidden><h2>Alerts</h2><ul id="alerts"></ul></section>
+    <section class="panel" data-tab="shield" hidden><h2>Trackers and telemetry</h2><ul id="trackers"></ul></section>
+    <section class="panel" data-tab="shield" hidden><h2>Close the gaps</h2><ul id="fixes"></ul></section>
+  </main>
+  <dialog id="inspect" aria-labelledby="i-title">
+    <div class="tools"><h3 id="i-title"></h3><button id="i-watch">Watch</button>
+      <button id="i-pop">Open in new window</button><button id="i-close">Close</button></div>
+    <div id="i-body"></div>
+  </dialog>
+  <p id="toast" role="status" hidden></p>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

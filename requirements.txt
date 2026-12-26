@@ -1,0 +1,4 @@
+scapy==2.6.1
+rich==13.9.4
+psutil>=5.9
+cryptography>=42
