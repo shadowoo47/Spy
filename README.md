@@ -1,0 +1,88 @@
+# SPY: see what your internet provider sees
+
+A terminal tool that watches **your own machine's** traffic in real time and explains
+what an ISP can see, cannot see, and could do with it.
+
+## Setup (Python 3.11.9)
+
+    python -m venv .venv
+    source .venv/bin/activate          # Windows: .venv\Scripts\activate
+    pip install -r requirements.txt
+
+## Run
+
+    python -m spy demo                 # simulated traffic, no admin needed
+    sudo .venv/bin/python -m spy monitor          # Linux / macOS
+    python -m spy monitor              # Windows: Administrator terminal + Npcap (npcap.com)
+
+| Command | What it does |
+|---|---|
+| `monitor [--iface NAME] [--save] [--rows N]` | Live dashboard |
+| `demo` | Simulated traffic |
+| `powers` | What an ISP can do and your defences |
+| `report` / `clear` | Summarise / delete the saved log |
+| `ifaces` | List network interfaces |
+
+## Verdicts
+
+- **EXPOSED**: DNS lookups and plain HTTP (URL, headers, body).
+- **PARTIAL**: HTTPS, QUIC, encrypted DNS. The server is visible, the content is not.
+- **METADATA**: IP, port, size and timing only.
+
+## Layout
+
+`capture.py` (packets) -> `parsers.py` -> `analyzer.py` (ISP view, SQLite log) -> `ui.py`
+
+## Limits
+
+- This is a model of the ISP's view taken on your device, not data from your ISP.
+- QUIC site names are not decoded. TLS reassembly is basic, so some names may be missed.
+- With a VPN, choose the physical interface with `--iface`; the VPN interface shows
+  traffic before encryption, which your ISP does not see.
+- Loopback and local-network traffic is skipped (DNS to your router is shown).
+
+## Privacy
+
+Only this machine's traffic is processed, promiscuous mode is off, and cookie,
+authorization and query values are masked. The log (`--save`) holds your browsing
+history, so delete it with `clear`. Monitor only devices you own or may test.
+
+## Tests
+
+    python -m unittest
+
+## Web dashboard (Node.js 18+)
+
+Finish the Python setup above first, then:
+
+    npm install
+    npm run dev        # live capture, opens your browser
+    npm run demo       # simulated traffic
+    npm run build      # production build in dist/
+    npm run preview    # serve the build, opens your browser
+
+The API listens on 127.0.0.1 only. Press Ctrl+C in the terminal to stop both parts.
+
+## Version 2 dashboard
+
+- Privacy score with suggested fixes, based on the latest 200 events.
+- "What your ISP could guess": categories inferred from site names by keyword, so it can be wrong.
+- Log search, pause and CSV export, plus a live traffic-rate graph.
+
+## Version 3
+
+Run `pip install -r requirements.txt` again (adds psutil). New: program names per connection,
+alerts, tracker list, protection check and a downloadable report. Interests come from a brand
+list plus a small Naive Bayes model on domain names; its accuracy has not been measured.
+
+## Version 4
+
+Run `pip install -r requirements.txt` again (adds cryptography). New: QUIC v1 site names,
+a watchlist with notifications, and ISP identification (sends one request to ipinfo.io).
+Click a destination, program, tracker or interest for details; click a panel title to collapse it.
+
+## Version 5
+
+Run `npm install` again (adds d3-force). The signal path is now a force-directed graph:
+your PC, then programs (and DNS lookups), then sites, with badges for what is visible.
+# Spy
