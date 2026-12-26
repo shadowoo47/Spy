@@ -12,6 +12,7 @@
       <button data-view="live" aria-pressed="true">Live wire</button>
       <button data-view="profile" aria-pressed="false">Your profile</button>
       <button data-view="shield" aria-pressed="false">Shield<span id="badge"></span></button>
+      <button data-view="uplink" aria-pressed="false">AI uplink</button>
       <button id="theme"></button>
       <button id="private" aria-pressed="false">Hide names</button>
       <button id="report">Download report</button>
@@ -52,6 +53,13 @@
     <section class="panel" data-tab="shield" hidden><h2>Alerts</h2><ul id="alerts"></ul></section>
     <section class="panel" data-tab="shield" hidden><h2>Trackers and telemetry</h2><ul id="trackers"></ul><button id="block">Download blocklist</button></section>
     <section class="panel" data-tab="shield" hidden><h2>Close the gaps</h2><ul id="fixes"></ul></section>
+
+    <section class="panel" data-tab="uplink" hidden><h2>MCP access</h2>
+      <button id="mcp-switch" role="switch" aria-checked="false" aria-label="MCP access"></button><span id="mcp-state">Off. AI apps get nothing.</span>
+      <p id="mcp-tools"></p>
+      <p>Add this to any AI app that supports MCP (Claude Desktop: Settings, Developer, Edit config), then restart the app. What the AI reads, including site names, goes to that AI’s provider.</p>
+      <pre id="mcp-config"></pre><button id="mcp-copy">Copy config</button></section>
+    <section class="panel" data-tab="uplink" hidden><h2>AI tool calls</h2><ul id="mcp-calls"></ul></section>
   </main>
   <dialog id="inspect" aria-labelledby="i-title">
     <div class="tools"><h3 id="i-title"></h3><button id="i-watch">Watch</button><button id="i-review">Mark reviewed</button>

@@ -1,0 +1,67 @@
+body { padding-bottom: 46px; }
+#jv { margin-bottom: 16px; }
+.jv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.jv-card { min-width: 0; padding: 14px; background: var(--surface); border: 1px solid var(--line); }
+.jv-card canvas { display: block; width: 100%; height: auto; }
+.jv-clock { margin-left: auto; align-self: center; color: var(--dim); }
+.jv-bar { margin-top: 4px; font-size: 12px; }
+.jv-bar i { display: block; height: 4px; background: var(--METADATA); }
+#jv meter { width: 100%; }
+#jv-new { height: 240px; overflow: hidden; }
+.jv-tape { position: fixed; inset: auto 0 0; z-index: 8; overflow: hidden; white-space: nowrap; padding: 5px 0; background: var(--surface); border-top: 1px solid var(--METADATA); font: 12px 'IBM Plex Mono', monospace; }
+.jv-tape span { display: inline-block; padding-left: 100%; animation: jv-tape 40s linear infinite; }
+@keyframes jv-tape { to { transform: translateX(-100%); } }
+.jv-console { width: min(560px, 92vw); }
+.jv-console input { width: 100%; margin-bottom: 10px; }
+.jv-boot { position: fixed; inset: 0; z-index: 30; margin: 0; padding: 15vh 10vw; background: var(--bg); color: var(--METADATA); font: 18px/2 'IBM Plex Mono', monospace; }
+.jv-focus :is(.jv-grid, .stats, .panel:not(.jv-graph)) { display: none !important; }
+.jv-focus main { grid-template-columns: minmax(0, 1fr); }
+.jv-focus #map { height: 80vh; }
+.private :is(.jv-tape, #jv-new) { filter: blur(6px); }
+.solo :is(#jv, .jv-tape) { display: none; }
+@media (prefers-reduced-motion: reduce) { .jv-tape span { padding-left: 0; animation: none; } }
+
+:root { --hud: #5ff2ff; --gold: #ffc24b; }
+:root[data-suit=red] { --hud: #ffc24b; --gold: #ff3b4e; --bg: #100204; --surface: #1c070a; --line: #6e1c22; --text: #fff1dc; --dim: #c99a86; }
+html body.hud { background: radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--hud) 24%, transparent), transparent 55%), var(--bg); }
+.hud::before { content: ''; position: fixed; inset: 58% -50% 0; z-index: -1; opacity: .55; transform: perspective(320px) rotateX(55deg);
+  background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 40px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 60px 100%; }
+.hud::after { content: ''; position: fixed; inset: 0; z-index: 9; pointer-events: none; background: repeating-linear-gradient(#ffffff06 0 1px, transparent 1px 4px); }
+html body.hud :is(.panel, .jv-card, .stats > *, #x) { --b: linear-gradient(var(--hud), var(--hud)); position: relative; clip-path: none;
+  border: 1px solid color-mix(in srgb, var(--hud) 24%, transparent); box-shadow: 0 0 26px -12px var(--hud), inset 0 0 44px -26px var(--hud);
+  background: var(--b) 0 0 / 22px 2px, var(--b) 0 0 / 2px 22px, var(--b) 100% 0 / 22px 2px, var(--b) 100% 0 / 2px 22px,
+    var(--b) 0 100% / 22px 2px, var(--b) 0 100% / 2px 22px, var(--b) 100% 100% / 22px 2px, var(--b) 100% 100% / 2px 22px,
+    linear-gradient(165deg, color-mix(in srgb, var(--hud) 12%, var(--surface)), var(--surface) 60%); background-repeat: no-repeat; }
+.hud h1 { font-size: 46px; letter-spacing: .28em; color: var(--hud); text-shadow: 0 0 20px var(--hud) !important; }
+.hud h1::before { content: ''; display: inline-block; width: 36px; height: 36px; margin-right: 16px; border-radius: 50%; animation: jv-spin 8s linear infinite;
+  background: radial-gradient(circle, #fff 0 18%, var(--hud) 24% 36%, var(--bg) 40% 54%, transparent 56%), repeating-conic-gradient(var(--hud) 0 24deg, transparent 24deg 36deg); }
+.hud h2 { color: var(--hud); letter-spacing: .08em; padding-bottom: 8px; border-bottom: 1px solid; border-image: linear-gradient(90deg, var(--hud), transparent) 1; }
+.hud h2::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 10px; background: var(--gold); rotate: 45deg; box-shadow: 0 0 10px var(--gold); }
+html body.hud .tabs button { border: 0; padding: 9px 22px; background: color-mix(in srgb, var(--hud) 14%, transparent); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+html body.hud .tabs button[aria-pressed=true] { background: var(--hud); color: #00121a; font-weight: 700; }
+.hud .stats b { font-size: 42px; font-variant-numeric: tabular-nums; }
+.hud .stats > button::after { content: ''; display: block; height: 6px; margin-top: 8px; width: calc(var(--p, 0) * 1%); transition: width .6s; background: repeating-linear-gradient(90deg, var(--c) 0 8px, transparent 8px 11px); }
+.hud li i, .hud .jv-bar i { height: 8px; box-shadow: none; background: repeating-linear-gradient(90deg, var(--hud) 0 7px, transparent 7px 10px); }
+.hud #spark, .hud .jv-card canvas { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--hud) 55%, transparent)); }
+html body.hud #map { background: repeating-radial-gradient(circle, transparent 0 89px, color-mix(in srgb, var(--hud) 16%, transparent) 90px 91px),
+  linear-gradient(color-mix(in srgb, var(--hud) 9%, transparent) 1px, transparent 1px) 0 0 / 40px 40px,
+  linear-gradient(90deg, color-mix(in srgb, var(--hud) 9%, transparent) 1px, transparent 1px) 0 0 / 40px 40px, var(--surface); }
+html body.hud :is(dialog, .win, #toast) { background: var(--surface); border: 1px solid var(--hud); box-shadow: 0 0 60px -12px var(--hud); }
+.hud #feed details { animation: jv-row .7s; }
+.hud #feed details:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 24%, transparent), transparent); }
+.hud main > [data-tab]:not([hidden]) { animation: jv-open .6s ease-out; }
+.jv-vitals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; font-size: 11px; color: var(--dim); }
+.jv-vitals b { display: block; font-size: 24px; color: var(--hud); }
+@keyframes jv-spin { to { rotate: 360deg; } }
+@keyframes jv-row { from { translate: -14px; background: color-mix(in srgb, var(--hud) 35%, transparent); } }
+@keyframes jv-open { from { clip-path: inset(0 0 100% 0); filter: brightness(2.4); } }
+@media (prefers-reduced-motion: reduce) { .hud * , .hud h1::before { animation: none !important; } }
+
+/* AI uplink */
+html body.hud #mcp-switch { width: 96px; height: 44px; padding: 4px; border-radius: 30px; border: 2px solid var(--line); background: #0008; vertical-align: middle; }
+#mcp-switch::before { content: ''; display: block; width: 32px; height: 32px; border-radius: 50%; background: var(--dim); transition: translate .3s, background .3s; }
+html body.hud #mcp-switch[aria-checked=true] { border-color: var(--hud); box-shadow: 0 0 28px var(--hud); }
+#mcp-switch[aria-checked=true]::before { translate: 52px; background: var(--hud); }
+#mcp-state { display: inline-block; margin-left: 14px; font-size: 18px; }
+#mcp-tools { margin: 18px 0; color: var(--hud); line-height: 1.9; }
+#mcp-config { margin: 10px 0; padding: 12px; overflow: auto; border: 1px solid var(--line); background: #0006; font: 12px/1.6 'IBM Plex Mono', monospace; }

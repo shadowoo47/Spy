@@ -107,3 +107,17 @@ Expandable log rows with pop-out windows, one color per service, server (IP) lin
 ## Version 10
 
 Run `npm install` again. 3D graph (d3-force-3d), in-page windows, 2D/3D switch, spin, view angles, path trace and keyboard controls.
+
+## Version 11
+
+HUD layer (web/jarvis.js): threat core, radar, spoken briefing, voice and sound alerts, Ctrl+K commands, ticker, activity timeline and more.
+
+## Version 12
+
+New HUD skin, reactor core, crimson armor mode, and the Liam voice (edge-tts). Run `pip install -r requirements.txt` again.
+The voice is online: the spoken phrases (scores and counts, no site names) go to Microsoft.
+
+## Version 13: MCP
+
+AI uplink tab: switch MCP access on (off at every start), then add the shown config to your AI app.
+The bridge is `spy/mcp_server.py` (no extra packages). The dashboard must be running.

@@ -3,6 +3,8 @@ import '@fontsource/chakra-petch/500.css'
 import '@fontsource/chakra-petch/700.css'
 import '@fontsource/ibm-plex-mono/400.css'
 import './style.css'
+import './jarvis.js'
+import './uplink.js'
 
 const $ = (id) => document.getElementById(id)
 const COLORS = { EXPOSED: '#ff5470', PARTIAL: '#ffbe55', METADATA: '#52d6ff' }
@@ -73,6 +75,7 @@ async function poll() {
     render()
     insights()
     extras()
+    dispatchEvent(new CustomEvent('spy', { detail: state }))
   } catch {
     status('Offline', 'The Python backend is not responding. Check the terminal.')
   }

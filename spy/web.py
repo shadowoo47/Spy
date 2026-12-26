@@ -1,5 +1,6 @@
 """Local JSON feed for the browser dashboard. Listens on 127.0.0.1 only."""
 import argparse
+import asyncio
 import itertools
 import json
 import random
@@ -9,6 +10,7 @@ from dataclasses import asdict
 from urllib.parse import parse_qsl, urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from . import mcp_tools
 from .analyzer import Analyzer
 from .demo import client_hello
 from .insights import detail, summarize
@@ -37,6 +39,17 @@ def feed_demo(analyzer):
         time.sleep(0.7)
 
 
+def speak(text):
+    """Microsoft's online Liam voice. The text passed here leaves the machine."""
+    import edge_tts
+
+    async def run():
+        stream = edge_tts.Communicate(text, "en-CA-LiamNeural").stream()
+        return b"".join([part["data"] async for part in stream if part["type"] == "audio"])
+
+    return asyncio.run(asyncio.wait_for(run(), 15))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--demo", action="store_true")
@@ -46,9 +59,40 @@ def main():
     hosts = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 
     class Handler(BaseHTTPRequestHandler):
+        def reply(self, kind, body):
+            self.send_response(200)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def voice(self, say):
+            with analyzer.lock:
+                info = summarize(analyzer.events, analyzer.traffic, analyzer.up)
+                exposed = analyzer.levels.get("EXPOSED", 0)
+            score = info["score"]
+            level = "unknown" if score is None else "low" if score >= 70 else "elevated" if score >= 40 else "high"
+            lines = {
+                "brief": f"Good day. Threat level {level}. Privacy score {'not ready' if score is None else score}. "
+                         f"{exposed} exposed requests, {len(info['alerts'])} alerts, {len(info['trackers'])} trackers. "
+                         + (info["fixes"][0][1] if info["fixes"] else ""),
+                "http": "Warning. Unencrypted web request.",
+                "attack": "Warning. Attack pattern in unencrypted traffic.",
+            }
+            if say not in lines or self.headers.get("Sec-Fetch-Site") == "cross-site":
+                return self.send_error(404)
+            try:
+                audio = speak(lines[say])
+            except Exception:  # offline or edge-tts missing: the browser falls back
+                return self.send_error(503)
+            self.reply("audio/mpeg", audio)
+
         def do_GET(self):
             # The Host check stops other websites reading this through DNS rebinding.
             url = urlsplit(self.path)
+            if url.path == "/api/tts" and self.headers.get("Host") in hosts:
+                return self.voice(dict(parse_qsl(url.query)).get("say"))
             if self.headers.get("Host") not in hosts or url.path not in ("/api/state", "/api/detail"):
                 self.send_error(404)
                 return
@@ -61,18 +105,30 @@ def main():
                         "levels": dict(analyzer.levels),
                         "top": analyzer.traffic.most_common(8),
                         "bytes": sum(analyzer.traffic.values()),
-                        **summarize(analyzer.events, analyzer.traffic, analyzer.up)}
+                        **summarize(analyzer.events, analyzer.traffic, analyzer.up),
+                        "mcp": mcp_tools.public()}
             if url.path == "/api/detail":
                 query = dict(parse_qsl(url.query))
                 with analyzer.lock:
                     data = detail(analyzer, query.get("kind"), query.get("key", ""))
-            body = json.dumps(data).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(body)
+            self.reply("application/json", json.dumps(data).encode())
+
+        def do_POST(self):
+            # The custom header forces a CORS preflight (never granted), so other websites cannot post here.
+            who = self.headers.get("X-Spy")
+            if self.headers.get("Host") not in hosts or who not in ("dashboard", "mcp"):
+                return self.send_error(403)
+            try:
+                body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 4096)))
+                if self.path == "/api/mcp" and who == "dashboard":
+                    data = mcp_tools.switch(body)
+                elif self.path == "/api/tool" and who == "mcp":
+                    data = mcp_tools.run(analyzer, body.get("name"), body.get("args") or {})
+                else:
+                    return self.send_error(404)
+            except (ValueError, TypeError, AttributeError):
+                return self.send_error(400)
+            self.reply("application/json", json.dumps(data).encode())
 
         def log_message(self, *args):
             pass
