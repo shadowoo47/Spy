@@ -3,6 +3,7 @@ import './jarvis.css'
 import './lab.js'
 import './intel.js'
 import './plus.js'
+import './guard.js'
 
 const $ = (id) => document.getElementById(id)
 const make = (tag, props = {}, ...kids) => { const x = Object.assign(document.createElement(tag), props); x.append(...kids); return x }
@@ -88,8 +89,10 @@ const bar = make('div', { className: 'tools' }, button('Brief me', brief), butto
   button('Alert sound', () => { beep = !beep; if (beep) ping(); return beep }, false), button('Commands (Ctrl+K)', open),
   button('Focus graph', focus, false), button('Save snapshot', snapshot),
   button('Crimson armor', () => (document.documentElement.dataset.suit = document.documentElement.dataset.suit ? '' : 'red') === 'red', false), button('HUD', () => document.body.classList.toggle('hud'), true), clock)
-document.querySelector('main').before(make('div', { id: 'jv' }, bar, make('div', { className: 'jv-grid' },
-  card('Reactor core', core, vitals), card('Radar', radar), card('Signal', time, mix, secure, meter), card('New this session', fresh))))
+document.querySelector('main').before(make('div', { id: 'jv' }, bar, Object.assign(make('div', { className: 'jv-grid' },
+  card('Reactor core', core, vitals), card('Radar', radar), card('Signal', time, mix, secure, meter), card('New this session', fresh)), { id: 'jv-telemetry' })))
+$('jv-telemetry').dataset.tab = 'live'
+document.querySelector('.stats').dataset.tab = 'live'
 document.body.append(tape, box)
 document.body.classList.add('hud')
 $('map').closest('.panel').classList.add('jv-graph')

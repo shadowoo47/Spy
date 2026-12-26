@@ -57,8 +57,9 @@ const panel = el('section', { className: 'panel px-kit' }, el('h2', { textConten
     btn('Export session CSV', () => {
       const rows = [...history.values()].map((e) => [new Date(e.when * 1000).toISOString(), e.kind, e.level, e.app, e.target].map(safe).join(','))
       el('a', { href: 'data:text/csv,' + encodeURIComponent(['time,kind,level,program,site', ...rows].join('\n')), download: 'spy-session.csv' }).click()
-    })), el('p', { textContent: 'Keys: 1 to 5 switch views, / searches the graph.' }))))
-panel.dataset.tab = 'live'
+    })), el('p', { textContent: 'Keys: 1 to 7 switch views, / searches the graph.' }))))
+panel.dataset.tab = 'kit'
+panel.hidden = true
 $('main').append(panel)
 showWatch()
 
@@ -73,7 +74,7 @@ document.querySelectorAll('.panel h2').forEach((h) => {
 })
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input, textarea')) return
-  if (/^[1-5]$/.test(e.key)) document.querySelectorAll('.tabs [data-view]')[e.key - 1].click()
+  if (/^[1-7]$/.test(e.key)) document.querySelectorAll('.tabs [data-view]')[e.key - 1].click()
   if (e.key === '/') { e.preventDefault(); $('#find').focus() }
 })
 

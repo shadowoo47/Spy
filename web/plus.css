@@ -26,3 +26,11 @@ aside label { display: grid; grid-template-columns: 80px 1fr; font-size: 12px; }
 .in-card li { display: block; margin-bottom: 5px; font-size: 13px; overflow-wrap: anywhere; } .in-card ul { list-style: none; }
 .in-grade { display: inline-block; width: 30px; font-size: 24px; vertical-align: middle; color: var(--METADATA); } .gC { color: var(--PARTIAL); } .gD, .gF { color: var(--EXPOSED); }
 @keyframes in-type { from { clip-path: inset(0 100% 0 0); } }
+.guard { grid-column: 1 / -1; columns: 340px; column-gap: 16px; } html body .guard > .panel { break-inside: avoid; margin: 0 0 16px; } .guard textarea { width: 100%; min-height: 70px; }
+:is(.guard, .kit) ul { list-style: none; padding: 0; } :is(.guard, .kit) li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 4px 0 4px 8px; border-left: 3px solid var(--METADATA); margin-bottom: 4px; overflow-wrap: anywhere; }
+html body :is(.guard, .kit) li.bad { border-left: 3px solid var(--EXPOSED); } :is(.guard, .kit) li.bad b { color: var(--EXPOSED); } .guard canvas { width: 100%; } body.private :is(.guard, .kit) li :is(b, span) { filter: blur(6px); }
+.kit { grid-column: 1 / -1; display: grid; grid-template-columns: 250px minmax(0, 760px); justify-content: center; align-items: start; gap: 16px; }
+.kit > nav { max-height: 72vh; overflow-y: auto; } .kit h3 { margin: 12px 0 4px; font-size: 13px; opacity: .7; }
+.kit nav button { display: block; width: 100%; text-align: left; margin-bottom: 2px; } .kit input { max-width: 100%; } .kit textarea { width: 100%; min-height: 120px; }
+@media (max-width: 760px) { .kit { grid-template-columns: 1fr; } .kit > nav { max-height: 240px; } }
+html body .kit > nav { padding-top: 14px; }

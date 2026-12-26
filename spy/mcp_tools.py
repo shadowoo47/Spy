@@ -6,12 +6,12 @@ from collections import deque
 from dataclasses import asdict
 from pathlib import Path
 
-from . import intel
+from . import guard, intel
 from .hunt import beacons, suspects
 from .insights import detail, summarize
-from .mcp_server import ACTIONS, TOOLS
+from .mcp_server import ACTIONS, KIT, TOOLS
 
-STATE = {"on": False, "masked": False, "seq": 0}
+STATE = {"on": False, "masked": False, "online": False, "seq": 0}
 CALLS, COMMANDS = deque(maxlen=25), deque(maxlen=20)
 
 
@@ -22,11 +22,12 @@ def public():
 
 
 def switch(body):
-    for key in ("on", "masked"):
+    for key in ("on", "masked", "online"):
         if key in body:
             STATE[key] = bool(body[key])
     if not STATE["on"]:
         COMMANDS.clear()
+        STATE["online"] = False
     return public()
 
 
@@ -42,6 +43,17 @@ def run(analyzer, name, args):
         return {"queued": args["action"], "note": "An open dashboard applies this within a second."}
     if STATE["masked"] and name != "spy_status":
         return {"error": "Hide names is on in the dashboard, so site details are not shared."}
+    key = str(name)[4:]
+    if key == "audit":
+        report = guard.snapshot()
+        return {"open_to_network": None if report["ports"] is None else [p[:2] for p in report["ports"] if p[2]],
+                **{k: report[k] for k in ("temp", "remote", "hosts", "arp", "vpn")}}
+    if key in KIT:
+        _, argument, online = KIT[key]
+        if online and not STATE["online"]:
+            return {"error": "Online tools are off. Turn on 'Let AI use online tools' in the AI uplink tab."}
+        from . import toolkit  # imported here so the lock below is never held during a download
+        return toolkit.run(analyzer, key, str(args.get(argument, "")))
     with analyzer.lock:
         info = summarize(analyzer.events, analyzer.traffic, analyzer.up)
         if name == "spy_status":

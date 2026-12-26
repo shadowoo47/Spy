@@ -121,3 +121,15 @@ The voice is online: the spoken phrases (scores and counts, no site names) go to
 
 AI uplink tab: switch MCP access on (off at every start), then add the shown config to your AI app.
 The bridge is `spy/mcp_server.py` (no extra packages). The dashboard must be running.
+
+## Version 14
+
+Live telemetry shows only on Live wire. New Monitor tab with 15 checks: vitals, adapter speed, open ports, new-port alerts, connections, heavy programs, temp-folder programs, remote access tools, VPN, hosts file, ARP, GitHub blocklist scan, certificate inspector, breached password check and link inspector.
+
+## Version 15
+
+Toolkit tab (breach, exposure, package, secret, repo and domain checks) and MCP tools for most of them, plus `spy_audit` and a `security_audit` prompt. AI apps can use online tools only after you also turn that on in AI uplink.
+
+## Version 16
+
+Toolkit shows one tool at a time, picked from a searchable list. Ten new tools: startup programs, firewall, Wi-Fi security, security headers, redirect tracer, malicious domain check, IP lookup, password generator, file hash checker and email header analyzer. Scapy 2.8.0.

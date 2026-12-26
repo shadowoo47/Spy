@@ -10,7 +10,7 @@ from dataclasses import asdict
 from urllib.parse import parse_qsl, urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import mcp_tools
+from . import guard, mcp_tools, toolkit
 from .analyzer import Analyzer
 from .demo import client_hello
 from . import intel
@@ -105,9 +105,11 @@ def main():
             url = urlsplit(self.path)
             if url.path == "/api/tts" and self.headers.get("Host") in hosts:
                 return self.voice(dict(parse_qsl(url.query)).get("say"))
-            if self.headers.get("Host") not in hosts or url.path not in ("/api/state", "/api/detail"):
+            if self.headers.get("Host") not in hosts or url.path not in ("/api/state", "/api/detail", "/api/guard"):
                 self.send_error(404)
                 return
+            if url.path == "/api/guard":
+                return self.reply("application/json", json.dumps(guard.snapshot()).encode())
             error = failure
             if sniffer and not sniffer.thread.is_alive():
                 error = "Capture stopped. Check that Npcap is installed and running."
@@ -132,11 +134,13 @@ def main():
             if self.headers.get("Host") not in hosts or who not in ("dashboard", "mcp"):
                 return self.send_error(403)
             try:
-                body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 4096)))
+                body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 200_000)))
                 if self.path == "/api/mcp" and who == "dashboard":
                     data = mcp_tools.switch(body)
                 elif self.path == "/api/tool" and who == "mcp":
                     data = mcp_tools.run(analyzer, body.get("name"), body.get("args") or {})
+                elif self.path == "/api/guard" and who == "dashboard":
+                    data = toolkit.run(analyzer, str(body.get("name")), str(body.get("arg", "")))
                 else:
                     return self.send_error(404)
             except (ValueError, TypeError, AttributeError):
