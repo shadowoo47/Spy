@@ -23,6 +23,9 @@ class Event:
     hidden: str
     can: str
     app: str = ""
+    path: str = ""
+    tags: tuple = ()
+    ip: str = ""
 
 
 class Analyzer:
@@ -39,7 +42,7 @@ class Analyzer:
                             "(ts REAL, level TEXT, kind TEXT, target TEXT, sees TEXT)")
 
     def _add(self, level, kind, target, sees, hidden, can):
-        event = Event(time.time(), level, kind, target, sees, hidden, can, self.app)
+        event = Event(time.time(), level, kind, target, sees, hidden, can, self.app, ip=self.ip)
         self.events.append(event)
         self.levels[level] += 1
         if self.db:
@@ -50,7 +53,7 @@ class Analyzer:
     def handle(self, proto, outbound, remote, rport, lport, size,
                payload=b"", query=None, answers=(), app=""):
         with self.lock:
-            self.app = app
+            self.app, self.ip = app, remote
             for ip, host in answers:
                 self.names[ip] = host
             name = self.names.get(remote, remote)
@@ -116,6 +119,7 @@ class Analyzer:
                     sees += f" | {request['body']}+ bytes of body"
                 self._add("EXPOSED", "HTTP", host, sees, "Nothing: it is plain text",
                           "Read, change, inject into, or block the page")
+                self.events[-1].path, self.events[-1].tags = request["folder"], request["tags"]
                 return
             if flow in self.seen or (proto == "TCP" and not payload):
                 return

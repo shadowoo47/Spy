@@ -86,3 +86,24 @@ Click a destination, program, tracker or interest for details; click a panel tit
 Run `npm install` again (adds d3-force). The signal path is now a force-directed graph:
 your PC, then programs (and DNS lookups), then sites, with badges for what is visible.
 # Spy
+
+
+## Version 6
+
+Run `npm install` again. Light/dark toggle, D3 graph, attack-pattern tags (SQLi, XSS, RCE) on your own plain HTTP requests, hide-names mode, risks-only view, score trend and a tracker blocklist.
+
+## Version 7
+
+True black dark mode (the navy theme is now light mode). Graph: search, verdict legend, tooltips, collapse/expand and reviewed marks.
+
+## Version 8
+
+The original program-to-site graph is back, with themes, folder nodes, attack tags, search, legend and reviewed marks added.
+
+## Version 9
+
+Expandable log rows with pop-out windows, one color per service, server (IP) links, color switch, freeze and save image.
+
+## Version 10
+
+Run `npm install` again. 3D graph (d3-force-3d), in-page windows, 2D/3D switch, spin, view angles, path trace and keyboard controls.

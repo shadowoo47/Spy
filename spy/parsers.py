@@ -1,8 +1,14 @@
 """Pure byte parsers: exactly what an on-path observer can read."""
 import re
+from urllib.parse import unquote_plus, urlsplit
 
 METHODS = (b"GET ", b"POST ", b"PUT ", b"HEAD ", b"DELETE ", b"PATCH ", b"OPTIONS ")
 SECRETS = ("cookie", "authorization", "proxy-authorization")
+
+
+# Simple signatures: a match is a hint to look closer, not proof of an attack.
+ATTACKS = {"SQLi": r"union\s+select|'\s*or\s+['\d]", "XSS": r"<script|javascript:|onerror\s*=",
+           "RCE": r"[;|`]\s*(cat|wget|curl|bash|sh)\b"}
 
 
 def clean(text: str) -> str:
@@ -42,7 +48,10 @@ def parse_http(data: bytes) -> dict | None:
     parts = first.split(" ")
     headers = {k.strip().lower(): v.strip()
                for k, sep, v in (line.partition(":") for line in rest) if sep}
+    raw = unquote_plus(parts[1] + " " + body.decode("latin-1"))
     return {
+        "tags": [name for name, rule in ATTACKS.items() if re.search(rule, raw, re.I)],
+        "folder": clean("/" + urlsplit(parts[1]).path.strip("/").split("/")[0])[:30],
         "method": parts[0],
         "host": clean(headers.get("host", "")),
         "path": clean(re.sub(r"=[^&#]*", "=***", parts[1])),

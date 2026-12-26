@@ -17,17 +17,22 @@ PORT = 8765
 
 
 def feed_demo(analyzer):
-    sites = ["bank.example", "tiktok.example", "news.example", "github.example"]
+    sites = ["bank.example", "news.example", "claude.ai", "api.claude.ai", "chatgpt.com", "spotify.com", "api.spotify.com", "github.com"]
     for port in itertools.count(5000):
         i = random.randrange(len(sites))
-        host, ip = sites[i], f"203.0.113.{i + 1}"
-        page = f"GET /search?q=demo HTTP/1.1\r\nHost: {host}\r\n\r\n".encode()
-        analyzer.handle(*random.choice((
+        host, ip = sites[i], f"203.0.113.{(1, 2, 3, 3, 3, 4, 4, 5)[i]}"
+        path = random.choice(("/api/items?id=1%27%20OR%201=1", "/admin?q=%3Cscript%3E", "/cgi-bin/run?c=%3Bcat%20x", "/search?q=demo"))
+        page = f"GET {path} HTTP/1.1\r\nHost: {host}\r\n\r\n".encode()
+        options = (
             ("UDP", True, "192.168.1.1", 53, port, 80, b"", host),
             ("TCP", True, ip, 443, port, 1400, client_hello(host)),
             ("TCP", True, ip, 80, port, 500, page),
             ("UDP", True, ip, 443, port, 1250, b"x"),
-        )))
+        )
+        if not host.endswith(".example"):
+            options = options[:2] + options[3:]
+        app = ("chrome", "chrome", "chrome", "code", "chrome", "spotify", "spotify", "code")[i] + ".exe"
+        analyzer.handle(*random.choice(options), app=app)
         analyzer.handle("TCP", False, ip, 443, port, random.randint(500, 90000))
         time.sleep(0.7)
 

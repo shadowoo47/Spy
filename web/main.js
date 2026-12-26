@@ -1,4 +1,4 @@
-import { createGraph } from './graph.js'
+import { createGraph, mainOf, tint } from './graph.js'
 import '@fontsource/chakra-petch/500.css'
 import '@fontsource/chakra-petch/700.css'
 import '@fontsource/ibm-plex-mono/400.css'
@@ -30,13 +30,9 @@ function render() {
   const key = `${filter}${query}${Boolean(frozen)}${rows.length}${rows[0]?.when}`
   if (key !== drawn) {
     drawn = key
-    $('feed').replaceChildren(...rows.map((e) => {
-      const row = el('button', '', `row ${e.level}`)
-      row.append(el('time', new Date(e.when * 1000).toLocaleTimeString([], { hour12: false })),
-        el('b', e.level.toLowerCase()), el('span', e.kind), el('span', e.target), el('span', e.app ? `${e.app}: ${e.sees}` : e.sees))
-      row.onpointerdown = row.onclick = () => { pinned = e; detail() }
-      return row
-    }))
+    const feed = $('feed'), items = rows.map(logRow), keep = new Set(items)
+    for (const child of [...feed.children]) if (!keep.has(child)) child.remove()
+    items.forEach((item, i) => { if (feed.children[i] !== item) feed.insertBefore(item, feed.children[i] || null) })
   }
   const max = state.top[0]?.[1] || 1
   $('top').replaceChildren(...state.top.map(([name, n]) => {
@@ -109,7 +105,10 @@ function insights() {
   const score = state.score
   $('score').textContent = score ?? '--'
   $('ring').style.setProperty('--v', score ?? 0)
-  $('ring').style.setProperty('--c', COLORS[score >= 70 ? 'METADATA' : score >= 40 ? 'PARTIAL' : 'EXPOSED'])
+  $('ring').style.setProperty('--c', `var(--${score >= 70 ? 'METADATA' : score >= 40 ? 'PARTIAL' : 'EXPOSED'})`)
+  if (score != null) scores.push(score)
+  if (scores.length > 60) scores.shift()
+  $('trend').firstElementChild.setAttribute('points', scores.map((v, i) => `${i},${100 - v}`).join(' '))
 
   $('verdict').textContent = state.verdict
   $('profile').replaceChildren(...state.profile.map((g) =>
@@ -124,7 +123,7 @@ function insights() {
   $('rate').textContent = `${size(rates.at(-1) || 0)}/s`
   const spark = $('spark'), g = spark.getContext('2d'), peak = Math.max(1, ...rates)
   g.clearRect(0, 0, spark.width, spark.height)
-  g.fillStyle = COLORS.METADATA
+  g.fillStyle = getComputedStyle(spark).getPropertyValue('--METADATA')
   rates.forEach((r, i) => g.fillRect(i * 5, spark.height * (1 - r / peak), 4, spark.height * (r / peak)))
 }
 
@@ -207,6 +206,7 @@ function card(title, lines, level = 'METADATA', open = false) {
 }
 
 async function inspect(kind, key) {
+  if (kind === 'request') return request(key)
   current = { kind, key }
   let data
   try {
@@ -217,6 +217,8 @@ async function inspect(kind, key) {
   $('i-title').textContent = key
   $('i-watch').hidden = kind !== 'site'
   $('i-watch').textContent = watch.has(key) ? 'Stop watching' : 'Watch'
+  $('i-review').hidden = kind !== 'site'
+  $('i-review').textContent = graph.reviewed(key) ? 'Unmark reviewed' : 'Mark reviewed'
   $('i-body').replaceChildren(
     ...data.hosts.map((x) => card(x.host, [`Sent ${size(x.up)}, received ${size(x.total - x.up)}`,
       `Category: ${x.category || 'unknown'}`, `Addresses: ${x.ips.join(', ') || 'none recorded'}`], 'METADATA', data.hosts.length === 1)),
@@ -246,7 +248,7 @@ document.querySelectorAll('.panel h2').forEach((heading) => {
 
 $('open-event').onclick = () => { const e = pinned || state.events.at(-1); if (e) inspect('site', e.target) }
 $('i-close').onclick = () => (solo ? window.close() : $('inspect').close())
-$('i-pop').onclick = () => window.open(`/?${new URLSearchParams(current)}`, '_blank', 'width=760,height=800')
+$('i-pop').onclick = () => floatWindow()
 $('i-watch').onclick = () => {
   if (!watch.delete(current.key)) watch.add(current.key)
   localStorage.setItem('spy-watch', JSON.stringify([...watch]))
@@ -267,4 +269,89 @@ if (solo) {
   document.body.classList.add('solo')
   const query = new URLSearchParams(location.search)
   inspect(query.get('kind'), query.get('key'))
+}
+
+const scores = []
+const theme = (name) => {
+  document.documentElement.dataset.theme = name
+  $('theme').textContent = name === 'dark' ? '☀' : '☾'
+  $('theme').ariaLabel = $('theme').title = `Switch to ${name === 'dark' ? 'light' : 'dark'} mode`
+}
+theme(localStorage.getItem('spy-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'))
+$('theme').onclick = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+  localStorage.setItem('spy-theme', next)
+  theme(next)
+}
+$('private').onclick = () => $('private').setAttribute('aria-pressed', document.body.classList.toggle('private'))
+$('risks').onclick = () => $('risks').setAttribute('aria-pressed', graph.risks())
+$('block').onclick = () => {
+  // Names come from the network, so keep only well-formed host names.
+  const hosts = (state.trackers || []).map(([h]) => h).filter((h) => /^[a-z0-9.-]+$/i.test(h) && /[a-z]/i.test(h))
+  if (!hosts.length) return toast('No trackers to block yet')
+  const link = el('a')
+  link.href = URL.createObjectURL(new Blob([hosts.map((h) => `0.0.0.0 ${h}\n`).join('')]))
+  link.download = 'spy-blocklist-hosts.txt'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+$('i-review').onclick = () => { $('i-review').textContent = graph.review(current.key) ? 'Unmark reviewed' : 'Mark reviewed' }
+
+const cache = new Map()
+// An in-page window: draggable, resizable, and several can stay open.
+function floatWindow() {
+  const win = el('section', '', 'win'), head = el('div', '', 'tools'), close = el('button', 'Close')
+  head.append(el('h3', $('i-title').textContent), close)
+  win.append(head, ...[...$('i-body').children].map((c) => c.cloneNode(true)))
+  const offset = 40 + (document.querySelectorAll('.win').length % 8) * 28
+  win.style.left = win.style.top = `${offset}px`
+  close.onclick = () => win.remove()
+  head.onpointerdown = (ev) => {
+    if (ev.target === close) return
+    const x = ev.clientX - win.offsetLeft, y = ev.clientY - win.offsetTop
+    head.setPointerCapture(ev.pointerId)
+    head.onpointermove = (move) => {
+      if (!head.hasPointerCapture(move.pointerId)) return
+      win.style.left = `${move.clientX - x}px`
+      win.style.top = `${Math.max(0, move.clientY - y)}px`
+    }
+  }
+  document.body.append(win)
+  $('inspect').close()
+}
+const facts = (e) => [`ISP sees: ${e.sees}`, `Hidden: ${e.hidden}`, `ISP could: ${e.can}`, e.app && `Program: ${e.app}`, e.ip && `Address: ${e.ip}`].filter(Boolean)
+
+function logRow(e) {
+  const id = String(e.when)
+  if (cache.has(id)) return cache.get(id)
+  const box = el('details', '', e.level), row = el('summary', '', `row ${e.level}`), acts = el('div', '', 'tools')
+  row.append(el('time', new Date(e.when * 1000).toLocaleTimeString([], { hour12: false })),
+    el('b', e.level.toLowerCase()), el('span', e.kind), el('span', e.target), el('span', e.app ? `${e.app}: ${e.sees}` : e.sees))
+  row.onclick = () => { pinned = e; detail() }
+  const pop = el('button', 'Open in new window'), look = el('button', 'Inspect destination')
+  pop.onclick = () => inspect('request', id)
+  look.onclick = () => inspect('site', e.target)
+  acts.append(pop, look)
+  box.append(row, ...facts(e).map((t) => el('p', t)), acts)
+  box.style.setProperty('--svc', tint(mainOf(e.target)))
+  cache.set(id, box)
+  if (cache.size > 400) cache.delete(cache.keys().next().value)
+  return box
+}
+
+async function request(key) {
+  current = { kind: 'request', key }
+  const pickOne = (list) => list.find((x) => String(x.when) === key)
+  const e = pickOne(state.events) || pickOne((await (await fetch('/api/state')).json()).events)
+  if (!e) return toast('That request has left the recent log')
+  $('i-title').textContent = e.target
+  $('i-watch').hidden = $('i-review').hidden = true
+  $('i-body').replaceChildren(card(`${new Date(e.when * 1000).toLocaleTimeString()} ${e.kind}`, facts(e), e.level, true))
+  if (!$('inspect').open) $('inspect').showModal()
+}
+
+$('expand').onclick = () => {
+  const open = $('expand').textContent === 'Expand all'
+  $('feed').querySelectorAll('details').forEach((d) => { d.open = open })
+  $('expand').textContent = open ? 'Collapse all' : 'Expand all'
 }

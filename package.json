@@ -10,9 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "d3-force": "^3.0.0",
     "@fontsource/chakra-petch": "^5.1.0",
-    "@fontsource/ibm-plex-mono": "^5.1.0"
+    "@fontsource/ibm-plex-mono": "^5.1.0",
+    "d3-force-3d": "^3.0.6"
   },
-  "devDependencies": { "vite": "^6.4.1" }
+  "devDependencies": {
+    "vite": "^6.4.1"
+  }
 }

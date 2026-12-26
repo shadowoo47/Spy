@@ -106,6 +106,8 @@ def summarize(events, traffic, up):
             alerts.append(("EXPOSED", f"Cookies, login or form data sent unencrypted to {e.target}"))
         elif "(FTP)" in e.sees or "(Telnet)" in e.sees:
             alerts.append(("EXPOSED", f"Unencrypted protocol used with {e.target}"))
+    alerts += [("EXPOSED", f"{', '.join(e.tags)} pattern in a plain HTTP request to {e.target}")
+               for e in events if e.tags]
     alerts += [("PARTIAL", f"Large upload to {h}: over 20 MB") for h, n in up.items() if n > 20_000_000]
 
     kinds = Counter(e.kind for e in events)
@@ -148,7 +150,8 @@ def detail(analyzer, kind, key):
         hosts = {h for h in [*analyzer.traffic, *(e.target for e in events)] if classify(h)[0] == key}
         hits = [e for e in events if e.target in hosts]
     else:
-        hits, hosts = [e for e in events if e.target == key], {key}
+        hits = [e for e in events if e.target == key or e.target.endswith("." + key)]
+        hosts = {key, *(e.target for e in hits)}
     rows = [{"host": h, "total": analyzer.traffic[h], "up": analyzer.up[h], "category": classify(h)[0],
              "ips": [ip for ip, name in analyzer.names.items() if name == h][:4]}
             for h in sorted(hosts, key=lambda h: -analyzer.traffic[h])[:20]]

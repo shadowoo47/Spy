@@ -12,6 +12,8 @@
       <button data-view="live" aria-pressed="true">Live wire</button>
       <button data-view="profile" aria-pressed="false">Your profile</button>
       <button data-view="shield" aria-pressed="false">Shield<span id="badge"></span></button>
+      <button id="theme"></button>
+      <button id="private" aria-pressed="false">Hide names</button>
       <button id="report">Download report</button>
     </nav>
     <p id="status" role="status">Linking</p>
@@ -19,7 +21,7 @@
   <p id="fault" hidden></p>
   <main>
     <nav class="stats" aria-label="Summary and filters">
-      <div class="score" id="ring" title="Rough guide. Higher means less is readable."><b id="score">--</b>Privacy score</div>
+      <div class="score" id="ring" title="Rough guide. Higher means less is readable."><b id="score">--</b>Privacy score<svg id="trend" viewBox="0 0 59 100" preserveAspectRatio="none" aria-label="Score trend"><polyline/></svg></div>
       <button data-level="EXPOSED"><b id="EXPOSED">0</b>Exposed</button>
       <button data-level="PARTIAL"><b id="PARTIAL">0</b>Partial</button>
       <button data-level="METADATA"><b id="METADATA">0</b>Metadata only</button>
@@ -28,8 +30,9 @@
 
     <section class="panel" data-tab="live"><h2>Asset graph</h2>
       <canvas id="map" role="img" aria-label="Packets travelling from your PC through your ISP to destinations"></canvas>
-      <div class="tools"><button id="reset-view">Reset view</button><button id="full">Full screen</button></div>
-      <p>Drag to pan, scroll to zoom. Click a site for details. Click a program to collapse it, Shift-click it for details.</p>
+      <div class="tools"><button id="reset-view">Reset view</button><button id="risks" aria-pressed="false">Risks only</button><button id="full">Full screen</button><button class="toggle" id="g-ips" aria-pressed="true">Servers</button><button class="toggle" id="g-color" aria-pressed="true">Service colors</button><button class="toggle" id="g-freeze" aria-pressed="false">Freeze</button><button class="toggle" id="g-3d" aria-pressed="true">3D</button><button class="toggle" id="g-spin" aria-pressed="false">Spin</button><button class="toggle" id="g-trace" aria-pressed="false">Trace path</button><button id="g-view">Change angle</button><button id="g-png">Save image</button><input id="find" type="search" placeholder="Find in graph, press Enter" aria-label="Find in graph"><button class="key EXPOSED" data-l="EXPOSED" aria-pressed="true">exposed</button><button class="key PARTIAL" data-l="PARTIAL" aria-pressed="true">partial</button><button class="key METADATA" data-l="METADATA" aria-pressed="true">metadata</button></div>
+      <div class="tools" id="brands" aria-label="Spotlight a service"></div>
+      <p>Drag to rotate and tilt, Shift-drag or right-drag to pan, scroll to zoom. Keys: arrows, +, -, 0. Click a site for details. Click a program to collapse it, Shift-click it for details.</p>
       <button id="whoami">Identify my ISP (asks ipinfo.io)</button><p id="who"></p></section>
     <aside class="panel" data-tab="live"><h2>Intercept detail</h2><h3 id="d-target"></h3>
       <dl><dt>Your ISP sees</dt><dd id="d-sees"></dd><dt>Stays hidden</dt><dd id="d-hidden"></dd>
@@ -37,7 +40,7 @@
       <button id="live" hidden>Follow live traffic</button> <button id="open-event">Inspect destination</button></aside>
     <section class="panel" data-tab="live"><h2>Intercept log</h2>
       <div class="tools"><input id="search" type="search" placeholder="Search site, IP or program" aria-label="Search the log">
-        <button id="pause">Pause log</button><button id="export">Export CSV</button></div>
+        <button id="pause">Pause log</button><button id="export">Export CSV</button><button id="expand">Expand all</button></div>
       <div id="feed"></div></section>
     <section class="panel" data-tab="live"><h2>Top destinations</h2><ol id="top"></ol></section>
 
@@ -47,11 +50,11 @@
 
     <section class="panel" data-tab="shield" hidden><h2>Protection check</h2><ul id="checks"></ul></section>
     <section class="panel" data-tab="shield" hidden><h2>Alerts</h2><ul id="alerts"></ul></section>
-    <section class="panel" data-tab="shield" hidden><h2>Trackers and telemetry</h2><ul id="trackers"></ul></section>
+    <section class="panel" data-tab="shield" hidden><h2>Trackers and telemetry</h2><ul id="trackers"></ul><button id="block">Download blocklist</button></section>
     <section class="panel" data-tab="shield" hidden><h2>Close the gaps</h2><ul id="fixes"></ul></section>
   </main>
   <dialog id="inspect" aria-labelledby="i-title">
-    <div class="tools"><h3 id="i-title"></h3><button id="i-watch">Watch</button>
+    <div class="tools"><h3 id="i-title"></h3><button id="i-watch">Watch</button><button id="i-review">Mark reviewed</button>
       <button id="i-pop">Open in new window</button><button id="i-close">Close</button></div>
     <div id="i-body"></div>
   </dialog>
